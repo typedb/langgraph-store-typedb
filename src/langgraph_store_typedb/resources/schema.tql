@@ -1,0 +1,15 @@
+define
+  entity memory,
+    owns namespace_path @key,
+    owns ns_depth,
+    owns mem_key,
+    owns value_json,
+    owns created_at,
+    owns updated_at;
+
+  attribute namespace_path, value string;
+  attribute ns_depth, value integer;
+  attribute mem_key, value string;
+  attribute value_json, value string;
+  attribute created_at, value datetime;
+  attribute updated_at, value datetime;
