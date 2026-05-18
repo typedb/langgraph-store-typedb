@@ -61,36 +61,6 @@ def delete_by_path(path: str) -> str:
     )
 
 
-def upsert(
-    *,
-    path: str,
-    namespace_depth: int,
-    key: str,
-    value_json: str,
-    created_at: datetime,
-    updated_at: datetime,
-) -> str:
-    """Build the delete-then-insert TypeQL for an upsert in one WRITE txn."""
-    p = escape_tql_string(path)
-    k = escape_tql_string(key)
-    v = escape_tql_string(value_json)
-    c = _dt(created_at)
-    u = _dt(updated_at)
-    return (
-        "match\n"
-        f'  $m isa memory, has namespace_path "{p}";\n'
-        "delete $m;\n"
-        "insert\n"
-        "  $new isa memory,\n"
-        f'    has namespace_path "{p}",\n'
-        f"    has ns_depth {namespace_depth},\n"
-        f'    has mem_key "{k}",\n'
-        f'    has value_json "{v}",\n'
-        f"    has created_at {c},\n"
-        f"    has updated_at {u};"
-    )
-
-
 def insert_only(
     *,
     path: str,
@@ -100,7 +70,13 @@ def insert_only(
     created_at: datetime,
     updated_at: datetime,
 ) -> str:
-    """Build the insert-only TypeQL used when no existing row is known."""
+    """Build an unconditional insert TypeQL statement.
+
+    Paired with `delete_by_path` in the same write transaction to implement
+    upsert: see `TypeDBStore._upsert`. Must not be combined with `match` in the
+    same query — that would tie the insert to the match stream and silently
+    no-op on first put (zero matches).
+    """
     p = escape_tql_string(path)
     k = escape_tql_string(key)
     v = escape_tql_string(value_json)

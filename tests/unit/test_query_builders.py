@@ -27,8 +27,8 @@ def test_delete_by_path_uses_match_delete():
     assert "delete $m;" in q
 
 
-def test_upsert_combines_match_delete_insert():
-    q = queries.upsert(
+def test_insert_only_is_unconditional_insert():
+    q = queries.insert_only(
         path="p",
         namespace_depth=2,
         key="k",
@@ -36,9 +36,10 @@ def test_upsert_combines_match_delete_insert():
         created_at=datetime(2026, 1, 1, 0, 0, 0),
         updated_at=datetime(2026, 1, 2, 0, 0, 0),
     )
-    assert "match" in q
-    assert "delete $m;" in q
-    assert "insert" in q
+    # No `match` stage — the insert must be unconditional so that a first-time
+    # put (where no row exists for the path) actually creates the row.
+    assert "match" not in q
+    assert q.startswith("insert")
     assert "has ns_depth 2" in q
     assert 'has value_json "{\\"a\\":1}"' in q
     assert "has created_at 2026-01-01T00:00:00" in q

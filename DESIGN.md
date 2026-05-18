@@ -211,13 +211,14 @@ Zero rows → `None`; otherwise build `Item`. `refresh_ttl` accepted and ignored
 - `index` arg accepted; **non-`False` raises `NotImplementedError`** in v0.1 (no indexing). `False` / `None` are accepted no-ops.
 - `ttl` accepted and ignored.
 
-TypeDB has no upsert. Use **delete-then-insert in a single WRITE transaction** to be atomic at commit:
+TypeDB has no upsert. Use **delete-then-insert as two separate statements in a single WRITE transaction** to be atomic at commit:
 
 1. READ txn: fetch existing `created_at` for the path. Close.
-2. WRITE txn:
+2. WRITE txn — issue both statements, then commit:
    ```
-   match $m isa memory, has namespace_path "<path>";
-   delete $m;
+   match $m isa memory, has namespace_path "<path>"; delete $m;
+   ```
+   ```
    insert
      $new isa memory,
        has namespace_path "<path>",
@@ -229,7 +230,10 @@ TypeDB has no upsert. Use **delete-then-insert in a single WRITE transaction** t
    ```
 3. Commit. On commit conflict, **retry once** with a fresh read of `created_at`. Surface `ConflictError` after second failure.
 
-The `match … delete` clause silently no-ops if no match, so the same query works for insert-new and update.
+The `match … delete` silently no-ops if no match. The `insert` is run as a
+separate statement so it executes unconditionally — combining them into one
+`match … delete … insert …` pipeline would tie the insert's execution to the
+(possibly empty) match stream and silently no-op on first put.
 
 ### `delete(namespace, key)`
 

@@ -188,8 +188,14 @@ class TypeDBStore(BaseStore):
             created_at = existing_created if existing_created is not None else now
             try:
                 with self._driver.transaction(self._db, TransactionType.WRITE) as tx:
+                    # Delete and insert are issued as separate statements within
+                    # one transaction. A combined `match … delete … insert …`
+                    # pipeline would tie the insert's execution to the match
+                    # stream, so a first-time put (zero matches) would silently
+                    # insert nothing.
+                    tx.query(queries.delete_by_path(path)).resolve()
                     tx.query(
-                        queries.upsert(
+                        queries.insert_only(
                             path=path,
                             namespace_depth=depth,
                             key=key,
