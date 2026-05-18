@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 
 from langgraph_store_typedb import queries
-from langgraph_store_typedb.serialization import encode_path
+from langgraph_store_typedb.serialization import (
+    NS_KEY_SEP,
+    NS_SEP,
+    encode_path,
+)
 
 
 def test_get_by_path_includes_path_literal():
@@ -50,8 +55,28 @@ def test_search_prefix_nonempty_includes_anchored_regex():
     q = queries.search_prefix("users")
     assert "$p like" in q
     assert "^users" in q
-    # NS_SEP (\x1f) is included as a literal \x1f regex escape
-    assert "\\x1f" in q
+    # After the prefix, match either NS_SEP (sub-namespace) or NS_KEY_SEP
+    # (key directly under the prefix) so leaf-namespace searches return items.
+    assert f"[{NS_SEP}{NS_KEY_SEP}]" in q
+
+
+def test_search_prefix_matches_path_with_either_boundary():
+    """Regression: the boundary class must match both a stored sub-namespace
+    path and a stored direct-key path under the searched namespace."""
+    q = queries.search_prefix("users")
+    pattern_start = '$p like "^users'
+    pattern_end = '.*"'
+    assert pattern_start in q
+    assert pattern_end in q
+    # Build the same regex as TypeQL would see (after unescaping the literal)
+    # and confirm it matches both kinds of stored paths.
+    sub_ns_path = encode_path(("users", "alice"), "k")
+    direct_path = encode_path(("users",), "k")
+    regex = re.compile(f"^users[{re.escape(NS_SEP)}{re.escape(NS_KEY_SEP)}].*")
+    assert regex.match(sub_ns_path)
+    assert regex.match(direct_path)
+    # And does not match a partial-segment neighbor.
+    assert not regex.match(encode_path(("users_archive",), "k"))
 
 
 def test_list_paths_with_max_depth():

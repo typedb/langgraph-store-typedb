@@ -32,7 +32,7 @@ def test_encode_decode_path_roundtrip(namespace, key):
     assert decode_path(encoded) == (namespace, key)
 
 
-def test_encode_namespace_uses_unit_separator():
+def test_encode_namespace_joins_with_ns_sep():
     assert encode_namespace(("a", "b")) == "a" + NS_SEP + "b"
 
 

@@ -6,11 +6,22 @@ free of TypeDB driver imports so that they can be unit-tested without a server.
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 
 from langgraph_store_typedb.serialization import (
+    NS_KEY_SEP,
+    NS_SEP,
     escape_tql_regex,
     escape_tql_string,
+)
+
+# Regex character class matching either separator that can follow a namespace
+# prefix in a stored path: NS_SEP (deeper sub-namespace) or NS_KEY_SEP (key
+# directly under the prefix). Doubly-escaped for embedding in a TypeQL string
+# literal.
+_NS_BOUNDARY_LIKE = escape_tql_string(
+    f"[{re.escape(NS_SEP)}{re.escape(NS_KEY_SEP)}]"
 )
 
 
@@ -125,7 +136,7 @@ def search_prefix(prefix_encoded: str) -> str:
             "    has updated_at $u;\n"
             'fetch { "p": $p, "k": $k, "v": $v, "c": $c, "u": $u };'
         )
-    pattern = f"^{escape_tql_regex(prefix_encoded)}\\x1f.*"
+    pattern = f"^{escape_tql_regex(prefix_encoded)}{_NS_BOUNDARY_LIKE}.*"
     return (
         "match\n"
         "  $m isa memory,\n"

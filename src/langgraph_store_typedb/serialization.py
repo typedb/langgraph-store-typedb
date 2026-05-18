@@ -6,8 +6,8 @@ import json
 import re
 from typing import Any
 
-NS_SEP = "\x1f"
-NS_KEY_SEP = "\x1e"
+NS_SEP = ":"
+NS_KEY_SEP = "/"
 
 
 def encode_path(namespace: tuple[str, ...], key: str) -> str:
@@ -41,9 +41,8 @@ _TQL_STRING_ESCAPE_RE = re.compile(r'([\\"])')
 def escape_tql_string(value: str) -> str:
     """Escape a Python string for inclusion as a TypeQL double-quoted literal.
 
-    Backslashes and double quotes are escaped. The ASCII Unit / Record
-    Separator characters used for namespace encoding are passed through
-    unchanged — they are not special to TypeQL.
+    Backslashes and double quotes are escaped. The printable separator
+    characters used for namespace encoding pass through unchanged.
     """
     return _TQL_STRING_ESCAPE_RE.sub(r"\\\1", value)
 

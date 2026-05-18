@@ -41,8 +41,9 @@ Memory items are stored as a single entity type `memory` with attributes
 `namespace_path` (`@key`), `ns_depth`, `mem_key`, `value_json`, `created_at`,
 `updated_at`. See `src/langgraph_store_typedb/resources/schema.tql`.
 
-`namespace_path` joins the namespace tuple and key using ASCII Unit/Record
-Separators (`\x1f`, `\x1e`) — characters forbidden in valid LangGraph namespaces.
+`namespace_path` joins the namespace tuple with `:` and separates the key with
+`/` — e.g. `("users", "alice")` + key `pref-1` is stored as `users:alice/pref-1`.
+Namespace components and keys must not contain `:` or `/`.
 
 ## Async
 
