@@ -1,5 +1,5 @@
 [project]
-name = "langgraph-store-typedb"
+name = "langgraph-storetypedb"
 version = "0.1.0"
 description = "LangGraph BaseStore implementation backed by TypeDB 3.x"
 authors = [
