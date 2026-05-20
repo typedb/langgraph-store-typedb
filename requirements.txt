@@ -1,0 +1,4 @@
+# Runtime dependencies packaged as install_requires metadata by //src:assemble-pip.
+# Keep in sync with the [project.dependencies] table in pyproject.toml.
+langgraph>=1.1,<2.0.0
+typedb-driver>=3.8,<4.0.0
