@@ -72,8 +72,6 @@ await astore.aput(("users", "alice"), "pref-1", {"theme": "dark"})
 | Wildcard `*` in `list_namespaces` paths | Raises `NotImplementedError` |
 | Atomic batch across ops | Each op runs in its own transaction |
 
-See `DESIGN.md` for the full design and roadmap.
-
 ## License
 
 MIT
